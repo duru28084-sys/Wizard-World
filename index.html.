@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wizarding Wars: The Final Duel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="intro">
+        <div class="overlay"></div>
+        <div class="content">
+            <h1>⚡ WIZARD WARS</h1>
+            <p>The Dark Lord is rising. Choose your wand and fight!</p>
+            <div class="selection-box">
+                <button onclick="startGame('Student')">Student Entrance</button>
+                <button onclick="startAdmin()">Ministry Official (Admin)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="game" style="display:none;">
+        <div class="hud">
+            <div class="level">Floor: <span id="level-val">1</span></div>
+            <div class="role-tag" id="role-display"></div>
+        </div>
+
+        <div class="battle-arena">
+            <div class="character enemy">
+                <img id="enemy-img" src="https://img.icons8.com/color/96/voldemort.png" alt="Enemy">
+                <div class="hp-bar"><div id="enemy-hp-fill"></div></div>
+                <div id="enemy-name" class="label">Voldemort</div>
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div class="character player">
+                <img src="https://img.icons8.com/color/96/harry-potter.png" alt="Player">
+                <div class="hp-bar"><div id="player-hp-fill"></div></div>
+                <div class="label">You</div>
+            </div>
+        </div>
+
+        <div class="controls-container">
+            <div class="inventory">
+                <button class="btn item" onclick="useItem('felix')" id="btn-felix">🍀 Felix Felicis (1)</button>
+                <button class="btn item" onclick="useItem('cloak')" id="btn-cloak">🧥 Invisibility Cloak (1)</button>
+            </div>
+            <div class="spells">
+                <button class="btn spell" onclick="castSpell('expelliarmus')">✨ Expelliarmus</button>
+                <button class="btn spell" id="dark-magic" onclick="castSpell('avada')" style="display:none;">💀 Avada Kedavra</button>
+                <button class="btn heal" onclick="castSpell('episkey')">🧪 Episkey</button>
+                <button class="btn move" onclick="nextLevel()">🧹 Fly with Broom</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-screen" style="display:none;" class="report-overlay">
+        <div class="report-card">
+            <h1>📜 MINISTRY REPORT</h1>
+            <hr>
+            <div class="report-stats">
+                <p><strong>Floor Reached:</strong> <span id="final-level">0</span></p>
+                <p><strong>Enemies Defeated:</strong> <span id="final-kills">0</span></p>
+                <p><strong>Spells Cast:</strong> <span id="final-spells">0</span></p>
+            </div>
+            <button class="btn" onclick="location.reload()">Duel Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

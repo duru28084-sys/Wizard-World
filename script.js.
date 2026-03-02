@@ -1,0 +1,115 @@
+let playerHP = 100;
+let enemyHP = 100;
+let maxPlayerHP = 100;
+let level = 1;
+let isAdmin = false;
+let spellCount = 0;
+let killCount = 0;
+let inventory = { felix: 1, cloak: 1 };
+let isInvisible = false;
+let isLucky = false;
+
+const enemies = [
+    { name: "Lord Voldemort", hp: 100, img: "https://img.icons8.com/color/96/voldemort.png", color: "red" },
+    { name: "Bellatrix Lestrange", hp: 120, img: "https://img.icons8.com/color/96/witch.png", color: "purple" },
+    { name: "Dementor", hp: 150, img: "https://img.icons8.com/color/96/ghost.png", color: "darkblue" }
+];
+
+function speak(text) {
+    const msg = new SpeechSynthesisUtterance();
+    msg.text = text;
+    msg.lang = 'en-GB'; // British English for a Potter vibe
+    window.speechSynthesis.speak(msg);
+}
+
+function startGame(role) {
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("game").style.display = "block";
+    document.getElementById("role-display").innerText = role;
+    updateEnemy();
+}
+
+function startAdmin() {
+    let pass = prompt("Ministry Secret Key:");
+    if(pass === "2016") {
+        isAdmin = true;
+        maxPlayerHP = 200;
+        playerHP = 200;
+        document.getElementById("dark-magic").style.display = "inline-block";
+        startGame("Head Auror 👑");
+    } else { alert("The wand rejected you!"); }
+}
+
+function castSpell(spell) {
+    spellCount++;
+    let dmgToEnemy = isAdmin ? 40 : 20;
+    let dmgToPlayer = 15;
+
+    if(isLucky) { dmgToEnemy *= 2; isLucky = false; }
+    if(isInvisible) { dmgToPlayer = 0; isInvisible = false; }
+
+    if(spell === 'expelliarmus') {
+        speak("Expelliarmus");
+        enemyHP -= dmgToEnemy;
+        playerHP -= dmgToPlayer;
+    } else if(spell === 'avada') {
+        speak("Avada Kedavra");
+        enemyHP = 0;
+    } else if(spell === 'episkey') {
+        speak("Episkey");
+        playerHP = Math.min(playerHP + 30, maxPlayerHP);
+    }
+
+    const enemyImg = document.getElementById("enemy-img");
+    enemyImg.classList.add("enemy-hit");
+    setTimeout(() => enemyImg.classList.remove("enemy-hit"), 300);
+
+    updateUI();
+    checkDeath();
+}
+
+function useItem(item) {
+    if(inventory[item] > 0) {
+        if(item === 'felix') {
+            isLucky = true;
+            alert("Liquid Luck consumed! Your next hit will be powerful.");
+        }
+        if(item === 'cloak') {
+            isInvisible = true;
+            alert("Invisibility Cloak on! You will dodge the next attack.");
+        }
+        inventory[item]--;
+        document.getElementById(`btn-${item}`).disabled = true;
+        document.getElementById(`btn-${item}`).innerText = "Empty";
+    }
+}
+
+function updateEnemy() {
+    const enemy = enemies[killCount % enemies.length];
+    document.getElementById("enemy-name").innerText = enemy.name;
+    document.getElementById("enemy-img").src = enemy.img;
+    enemyHP = enemy.hp + (level * 10);
+}
+
+function checkDeath() {
+    if(enemyHP <= 0) {
+        killCount++;
+        level++;
+        alert("Victory! The next challenger approaches...");
+        updateEnemy();
+    }
+    if(playerHP <= 0) {
+        document.getElementById("game").style.display = "none";
+        document.getElementById("report-screen").style.display = "flex";
+        document.getElementById("final-level").innerText = level;
+        document.getElementById("final-kills").innerText = killCount;
+        document.getElementById("final-spells").innerText = spellCount;
+    }
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById("player-hp-fill").style.width = (playerHP / maxPlayerHP * 100) + "%";
+    document.getElementById("enemy-hp-fill").style.width = Math.max(0, enemyHP) + "%";
+    document.getElementById("level-val").innerText = level;
+}
